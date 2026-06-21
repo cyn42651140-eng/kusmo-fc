@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KUSMO FC Management Platform</title>
+<style>
+:root{
+--primary:#7a0019;
+--dark:#111;
+--card:#1e1e1e;
+--light:#f4f4f4;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:var(--dark);color:white}
+header{background:var(--primary);padding:18px;text-align:center;position:sticky;top:0}
+nav{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+nav button{padding:10px 14px;border:none;border-radius:8px;cursor:pointer}
+.container{max-width:1200px;margin:auto;padding:20px}
+.card{background:var(--card);padding:18px;border-radius:12px;margin-bottom:16px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.hidden{display:none}
+input,textarea,select{width:100%;padding:10px;margin:6px 0;border-radius:8px;border:none}
+button.action{background:var(--primary);color:white}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:15px}
+.player{background:#2a2a2a;padding:12px;border-radius:10px}
+.stat{font-size:28px;font-weight:bold}
+.login-box{max-width:400px;margin:100px auto;background:#222;padding:25px;border-radius:12px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:10px;border-bottom:1px solid #444;text-align:left}
+</style>
+</head>
+<body>
+
+<div id="loginPage">
+<div class="login-box">
+<h2>KUSMO FC 로그인</h2>
+<input id="studentId" placeholder="학번">
+<input id="password" type="password" placeholder="비밀번호">
+<button class="action" onclick="login()">로그인</button>
+<p>데모 버전: 아무 값이나 입력</p>
+</div>
+</div>
+
+<div id="app" class="hidden">
+<header>
+<h1>⚽ KUSMO FC Management Platform</h1>
+<nav>
+<button onclick="showSection('dashboard')">대시보드</button>
+<button onclick="showSection('schedule')">경기 일정</button>
+<button onclick="showSection('attendance')">참가 신청</button>
+<button onclick="showSection('notice')">공지사항</button>
+<button onclick="showSection('players')">선수 명단</button>
+<button onclick="showSection('records')">경기 기록</button>
+</nav>
+</header>
+
+<div class="container">
+
+<section id="dashboard" class="page">
+<div class="grid">
+<div class="card"><div class="stat">27</div><p>등록 선수</p></div>
+<div class="card"><div class="stat">12</div><p>이번 시즌 경기</p></div>
+<div class="card"><div class="stat">8</div><p>승리</p></div>
+<div class="card"><div class="stat">67%</div><p>승률</p></div>
+</div>
+
+<div class="card">
+<h3>오늘의 공지</h3>
+<p><b>[중요]</b> 토요일 오후 2시 중앙운동장 집합. 유니폼 필수 지참.</p>
+</div>
+
+<div class="card">
+<h3>다가오는 경기</h3>
+<ul>
+<li>06/28 KUSMO FC vs ROTE-MASSE</li>
+<li>07/05 KUSMO FC vs Tigers FC</li>
+<li>07/12 KUSMO FC vs Engineering FC</li>
+</ul>
+</div>
+</section>
+
+<section id="schedule" class="page hidden">
+<div class="card">
+<h2>경기 일정 관리</h2>
+<input id="date" type="date">
+<input id="time" type="time">
+<input id="place" placeholder="장소">
+<input id="opponent" placeholder="상대팀">
+<button class="action" onclick="addMatch()">경기 추가</button>
+</div>
+
+<div class="card">
+<table>
+<thead><tr><th>날짜</th><th>시간</th><th>장소</th><th>상대팀</th></tr></thead>
+<tbody id="matchTable"></tbody>
+</table>
+</div>
+</section>
+
+<section id="attendance" class="page hidden">
+<div class="card">
+<h2>참가 신청</h2>
+<p>다음 경기: KUSMO FC vs ROTE-MASSE</p>
+<button class="action" onclick="join()">참가</button>
+<button onclick="absent()">불참</button>
+<h3>현황</h3>
+<p>참가: <span id="joinCount">12</span>명</p>
+<p>불참: <span id="absentCount">3</span>명</p>
+</div>
+</section>
+
+<section id="notice" class="page hidden">
+<div class="card">
+<h2>공지사항</h2>
+<input id="noticeTitle" placeholder="공지 제목">
+<textarea id="noticeContent" placeholder="공지 내용"></textarea>
+<button class="action" onclick="addNotice()">공지 등록</button>
+</div>
+<div class="card">
+<ul id="noticeList">
+<li><b>[중요]</b> 토요일 경기 집합 시간 준수</li>
+<li>신입 부원 모집 진행 중</li>
+</ul>
+</div>
+</section>
+
+<section id="players" class="page hidden">
+<div class="card">
+<h2>선수 명단</h2>
+<div class="grid">
+<div class="player"><h4>김태인 #10</h4><p>FW</p></div>
+<div class="player"><h4>이지우 #11</h4><p>FW</p></div>
+<div class="player"><h4>권범성 #20</h4><p>MF</p></div>
+<div class="player"><h4>박태완 #5</h4><p>MF</p></div>
+<div class="player"><h4>라스머스 #4</h4><p>DF</p></div>
+<div class="player"><h4>오현민 #1</h4><p>GK</p></div>
+<div class="player"><h4>강윤원 #21</h4><p>DF</p></div>
+<div class="player"><h4>이예건 #7</h4><p>FW</p></div>
+</div>
+</div>
+</section>
+
+<section id="records" class="page hidden">
+<div class="card">
+<h2>경기 기록</h2>
+<table>
+<tr><th>경기</th><th>결과</th><th>득점</th><th>도움</th></tr>
+<tr><td>vs ROTE-MASSE</td><td>3-1 승</td><td>김태인 2골, 이지우 1골</td><td>권범성 2도움</td></tr>
+<tr><td>vs Tigers FC</td><td>2-2 무</td><td>김태인 1골, 박태완 1골</td><td>이지우 1도움</td></tr>
+</table>
+</div>
+</section>
+
+</div>
+</div>
+
+<script>
+const matches=[
+{date:'2026-06-28',time:'14:00',place:'중앙운동장',opponent:'ROTE-MASSE'},
+{date:'2026-07-05',time:'16:00',place:'녹지운동장',opponent:'Tigers FC'}
+];
+
+function login(){
+if(studentId.value && password.value){
+loginPage.classList.add('hidden');
+app.classList.remove('hidden');
+renderMatches();
+}
+}
+
+function showSection(id){
+document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+}
+
+function renderMatches(){
+const tbody=document.getElementById('matchTable');
+tbody.innerHTML='';
+matches.forEach(m=>{
+tbody.innerHTML+=`<tr><td>${m.date}</td><td>${m.time}</td><td>${m.place}</td><td>${m.opponent}</td></tr>`;
+});
+}
+
+function addMatch(){
+matches.push({
+date:date.value,
+time:time.value,
+place:place.value,
+opponent:opponent.value
+});
+renderMatches();
+alert('경기가 추가되었습니다.');
+}
+
+function join(){
+joinCount.textContent=parseInt(joinCount.textContent)+1;
+}
+
+function absent(){
+absentCount.textContent=parseInt(absentCount.textContent)+1;
+}
+
+function addNotice(){
+const li=document.createElement('li');
+li.innerHTML='<b>[신규]</b> '+noticeTitle.value+' - '+noticeContent.value;
+noticeList.prepend(li);
+noticeTitle.value='';
+noticeContent.value='';
+}
+</script>
+
+</body>
+</html>
